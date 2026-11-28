@@ -1,53 +1,42 @@
-// SaleSleuth — hand-in program for the black-friday-deal-finder-01 bounty.
-// Node 22, standard library only.
+// SaleSleuth — Black Friday Deal Finder: hand-in program.
 //
-// What it does: takes the static site in this directory's app/ folder and
-// the screenshots in screenshots/, copies both into the output directory,
-// and writes output/dossier.json — the summary the make.fun judge reads —
-// using the vendored make.fun frontend library. Nothing else is produced.
+// Copies app/ and screenshots/ from this repository into the output
+// directory and writes output/dossier.json with buildDossier from
+// vendor/makefun-frontend.ts, exactly as the bounty kit requires.
 //
-// Run it locally with:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// (Without MAKEFUN_OUTPUT_DIR it writes to /output, the grader's directory.)
+// Runs on Node 22 with the standard library only. The output directory
+// comes from MAKEFUN_OUTPUT_DIR (default "/output"). The directory
+// itself is never deleted: on the grader it is a volume mount point,
+// so only its existing contents are cleared before the fresh copy.
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-frontend.ts';
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildDossier } from "./vendor/makefun-frontend.ts";
+const repoRoot = dirname(fileURLToPath(import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// The directory this file lives in — app/ and screenshots/ sit beside it.
-const repoRoot = fileURLToPath(new URL(".", import.meta.url));
+// Create the output directory when it is missing (a no-op when it
+// already exists), then clear only what is inside it. Removing the
+// directory itself would fail on the grader, where /output is a volume
+// mount point, so each child is removed on its own and the directory
+// stays put. A stale local run is still fully wiped this way.
+mkdirSync(outputDir, { recursive: true });
+for (const child of readdirSync(outputDir)) {
+  rmSync(join(outputDir, child), { recursive: true, force: true });
+}
 
-// The grader reads /output; local runs can point elsewhere with the env var.
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+// Hand in the site and its screenshots, then build the dossier from
+// what was just copied so dossier.json matches the handed-in files.
+cpSync(join(repoRoot, 'app'), join(outputDir, 'app'), { recursive: true });
+cpSync(join(repoRoot, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
 
-// Caps from the scorer's reference gate: at most 4 screenshots, none over
-// 256 KiB; app/ at most 993 files/dirs and 16 MiB; dossier text at most 160 KiB.
-const DOSSIER_LIMITS = {
+const dossier = buildDossier(outputDir, {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   app_max_files: 993,
   app_max_bytes: 16777216,
-};
+});
+writeFileSync(join(outputDir, 'dossier.json'), dossier);
 
-function copyTree(sourceDir, targetDir) {
-  if (!existsSync(sourceDir)) return;
-  mkdirSync(targetDir, { recursive: true });
-  cpSync(sourceDir, targetDir, { recursive: true });
-}
-
-function build() {
-  // Start from a clean output directory so stale files never ship.
-  rmSync(outputDir, { recursive: true, force: true });
-  mkdirSync(outputDir, { recursive: true });
-
-  copyTree(join(repoRoot, "app"), join(outputDir, "app"));
-  copyTree(join(repoRoot, "screenshots"), join(outputDir, "screenshots"));
-
-  const dossier = buildDossier(outputDir, DOSSIER_LIMITS);
-  writeFileSync(join(outputDir, "dossier.json"), dossier);
-
-  console.log(`SaleSleuth entry written to ${outputDir}`);
-}
-
-build();
+console.log(`SaleSleuth handed in to ${outputDir}`);
