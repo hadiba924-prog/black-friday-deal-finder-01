@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaleSleuth — Black Friday Deal Finder</title>
+<meta name="description" content="45 real Black Friday and Cyber Monday deals, price-checked 28 Nov 2026, with an honest verdict on every one.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">&#9670;</span>
+      <span class="brand-name">Sale<span class="brand-accent">Sleuth</span></span>
+    </a>
+    <p class="topbar-tag">Black Friday <span class="amp">&amp;</span> Cyber Monday &middot; 2026</p>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <section class="hero">
+    <p class="hero-kicker">Live for Black Friday weekend &middot; prices checked 28 Nov 2026</p>
+    <h1>Every deal here is real.<br>Every price was checked.</h1>
+    <p class="hero-sub">We read the price at the store — or in a deal roundup that names the store — on 28&nbsp;Nov&nbsp;2026, then gave each deal an honest verdict: <strong>new low</strong>, <strong>strong</strong>, or <strong>routine</strong>. No inflated “was” prices, no guesses.</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="controls" aria-label="Find a deal">
+    <label class="search-box">
+      <span class="visually-hidden">Search deals</span>
+      <input id="search" type="search" placeholder="Search a product, brand or store…" autocomplete="off">
+    </label>
+    <div class="chip-row" id="category-chips" role="group" aria-label="Filter by category"></div>
+    <div class="filter-row">
+      <label>Store
+        <select id="store-filter">
+          <option value="">All stores</option>
+        </select>
+      </label>
+      <label>Discount
+        <select id="discount-filter">
+          <option value="0">Any discount</option>
+          <option value="20">20% off or more</option>
+          <option value="30">30% off or more</option>
+          <option value="40">40% off or more</option>
+          <option value="50">50% off or more</option>
+        </select>
+      </label>
+      <label>Verdict
+        <select id="verdict-filter">
+          <option value="">Any verdict</option>
+          <option value="new-low">New low only</option>
+          <option value="strong">Strong only</option>
+          <option value="routine">Routine only</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="sort">
+          <option value="discount">Biggest discount first</option>
+          <option value="saving">Biggest saving first</option>
+          <option value="price-asc">Lowest price first</option>
+          <option value="price-desc">Highest price first</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <p class="result-line" id="result-line" aria-live="polite"></p>
+  <section class="deal-grid" id="deal-grid" aria-label="Deals"></section>
+
+  <section class="detail" id="detail" hidden></section>
+
+  <section class="method">
+    <h2>How we check a deal</h2>
+    <ol>
+      <li><strong>Find it.</strong> A deal only enters the list if a store listing or a named deal roundup showed the product, the store, the sale price and the usual price on 28&nbsp;Nov&nbsp;2026.</li>
+      <li><strong>Do the maths.</strong> Discount = (usual − sale) ÷ usual. If the numbers do not add up, the deal does not ship.</li>
+      <li><strong>Give a verdict.</strong> <span class="vtag v-new-low">New low</span> — the lowest price ever tracked. <span class="vtag v-strong">Strong</span> — a genuinely big cut on a product people want. <span class="vtag v-routine">Routine</span> — a real saving, but only a modest cut; buy it if you need it, skip it if you do not.</li>
+      <li><strong>Link out.</strong> Every “View at store” button goes to that store’s own search for the exact product, so you land on the real listing. Prices move fast on Black Friday — confirm the price at checkout.</li>
+    </ol>
+    <p class="method-note" id="checked-note"></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>SaleSleuth</strong> — an independent Black Friday deal finder. Not affiliated with Amazon, Best Buy, Walmart, Target, B&amp;H Photo or Newegg. Store names and product names belong to their owners.</p>
+    <p>All 45 deals price-checked 28 Nov 2026, 10:45 WIB. Sale ends when the stores say it ends — most doorbusters end 28–29 Nov, Cyber Monday is 30 Nov.</p>
+  </div>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
